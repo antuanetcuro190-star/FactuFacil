@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('comprobantes.historial') }}">Historial</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Detalle {{ comprobante.serie }}-{{ "%06d"|format(comprobante.numero) }}</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center p-3">
+            <h4 class="mb-0">Electronic Receipt</h4>
+            <h4 class="mb-0">{{ comprobante.serie }}-{{ "%06d"|format(comprobante.numero) }}</h4>
+        </div>
+        <div class="card-body p-4">
+            <div class="row mb-4">
+                <div class="col-sm-6">
+                    <h6 class="text-muted text-uppercase mb-2">Emisor</h6>
+                    <h5 class="mb-1">{{ current_user.nombre_negocio }}</h5>
+                    <p class="text-muted small">Correo: {{ current_user.email }}</p>
+                </div>
+                <div class="col-sm-6 text-sm-end">
+                    <h6 class="text-muted text-uppercase mb-2">Issue Date</h6>
+                    <h5 class="mb-0">{{ comprobante.fecha.strftime('%B %d, %Y') }}</h5>
+                    <p class="text-muted small">{{ comprobante.fecha.strftime('%H:%M:%S') }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h6 class="text-muted text-uppercase mb-2">Estado del Comprobante</h6>
+                    {% if comprobante.estado == 'rechazado' %}
+                    <div class="alert alert-danger">Este comprobante fue rechazado. No se procesó correctamente.</div>
+                    {% elif comprobante.estado == 'fallido' %}
+                    <div class="alert alert-warning">La transmisión falló. El comprobante no se registró correctamente en SUNAT.</div>
+                    {% else %}
+                    <div class="alert alert-success">Comprobante emitido con éxito.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h6 class="text-muted text-uppercase mb-2">Datos del cliente</h6>
+                    <div class="bg-light p-3 rounded">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <p class="mb-1"><strong>Name:</strong> {{ comprobante.cliente_nombre }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-1"><strong>Doc ID:</strong> {{ comprobante.cliente_documento }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h6 class="text-muted text-uppercase mb-2">Detalle de productos</h6>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Qty.</th>
+                            <th>Description</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in comprobante.items %}
+                        <tr>
+                            <td>{{ item.cantidad }}</td>
+                            <td>{{ item.descripcion }}</td>
+                            <td class="text-end">${{ "%.2f"|format(item.precio_unitario) }}</td>
+                            <td class="text-end fw-bold">${{ "%.2f"|format(item.subtotal) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Subtotal</strong></td>
+                            <td class="text-end">${{ "%.2f"|format(comprobante.total / 1.18) }}</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" class="text-end"><strong>Tax (18%)</strong></td>
+                            <td class="text-end">${{ "%.2f"|format(comprobante.total - (comprobante.total / 1.18)) }}</td>
+                        </tr>
+                        <tr class="table-primary text-dark">
+                            <td colspan="3" class="text-end"><strong>TOTAL RECEIPT</strong></td>
+                            <td class="text-end"><strong>${{ "%.2f"|format(comprobante.total) }}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-center py-3">
+            <button class="btn btn-outline-secondary me-2" onclick="window.print()">
+                <i class="bi bi-printer"></i> Print
+            </button>
+            <a href="{{ url_for('comprobantes.historial') }}" class="btn btn-primary">Back to History</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

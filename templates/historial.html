@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Historial de comprobantes</h2>
+        <a href="{{ url_for('comprobantes.emitir') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Nuevo comprobante
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Comprobante</th>
+                            <th>Cliente</th>
+                            <th>Documento</th>
+                            <th>Estado</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in comprobantes %}
+                        <tr>
+                            <td>{{ comp.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                            <td>{{ comp.serie }}-{{ "%06d"|format(comp.numero) }}</td>
+                            <td>{{ comp.cliente_nombre }}</td>
+                            <td>{{ comp.cliente_documento }}</td>
+                            <td>
+                                {% if comp.estado == 'emitido' %}
+                                    <span class="badge bg-success">Emitido</span>
+                                {% elif comp.estado == 'rechazado' %}
+                                    <span class="badge bg-danger">Rechazado</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Fallido</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold">S/ {{ "%.2f"|format(comp.total) }}</td>
+                            <td class="text-center">
+                                <a href="{{ url_for('comprobantes.detalle', id=comp.id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Ver detalles
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Aún no has emitido comprobantes.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

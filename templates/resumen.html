@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Monthly Summary - FactuFacil{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Monthly Sales Summary</h2>
+    <form method="GET" class="row g-3 align-items-end mb-4">
+        <div class="col-md-4">
+            <label for="month" class="form-label">Month</label>
+            <select id="month" name="month" class="form-select">
+                {% for number, name in months.items() %}
+                <option value="{{ number }}" {% if number == selected_month %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="year" class="form-label">Year</label>
+            <select id="year" name="year" class="form-select">
+                {% for year in years %}
+                <option value="{{ year }}" {% if year == selected_year %}selected{% endif %}>{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary">View Summary</button>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Receipts Issued</h5>
+                    <p class="display-6 mb-0">{{ summary.count }}</p>
+                    <p class="text-muted">for {{ months[selected_month] }} {{ selected_year }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total Sales</h5>
+                    <p class="display-6 mb-0">S/ {{ "%.2f"|format(summary.total_sales) }}</p>
+                    <p class="text-muted">Only receipts for your business</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-light border">Una visión clara de las ventas del mes seleccionado. Solo se muestran comprobantes de tu negocio.</div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Bienvenido, {{ current_user.nombre_negocio }}</h2>
+    <p class="lead">Resumen mensual sencillo</p>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Límite mensual de comprobantes</h5>
+                    <p class="card-text">Has emitido <strong>{{ monthly_receipts_count }}</strong> de <strong>{{ limit }}</strong> comprobantes permitidos este mes.</p>
+                    <p class="card-text">Cupo restante: <strong>{{ remaining }}</strong> comprobantes.</p>
+
+                    {% set progress = (monthly_receipts_count / limit * 100)|int %}
+                    {% if progress > 100 %}{% set progress = 100 %}{% endif %}
+
+                    <div class="progress mb-3" style="height: 25px;">
+                        <div class="progress-bar {% if monthly_receipts_count > limit %}bg-danger{% elif monthly_receipts_count >= (limit * 0.8)|int %}bg-warning text-dark{% else %}bg-success{% endif %} fw-bold"
+                             role="progressbar"
+                             style="width: {{ progress }}%;"
+                             aria-valuenow="{{ monthly_receipts_count }}"
+                             aria-valuemin="0"
+                             aria-valuemax="{{ limit }}">
+                            {{ monthly_receipts_count }} / {{ limit }}
+                        </div>
+                    </div>
+
+                    {% if monthly_receipts_count > limit %}
+                    <div class="alert alert-warning" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        Atención: has superado el límite mensual de {{ limit }} comprobantes.
+                    </div>
+                    {% elif monthly_receipts_count == limit %}
+                    <div class="alert alert-info" role="alert">
+                        Has alcanzado tu cuota mensual. Revisa el uso y planifica tus emisiones.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Acciones rápidas</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('comprobantes.emitir') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Emitir comprobante
+                        </a>
+                        <a href="{{ url_for('comprobantes.historial') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-list-ul"></i> Ver historial
+                        </a>
+                        <a href="{{ url_for('dashboard.resumen') }}" class="btn btn-outline-success">
+                            <i class="bi bi-bar-chart"></i> Resumen mensual
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

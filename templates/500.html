@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}FactuFacil - Error Interno{% endblock %}
+
+{% block content %}
+<div class="error-container">
+    <h1>500</h1>
+    <h2>Error Interno del Servidor.</h2>
+    <p class="lead">Algo salió mal de nuestro lado. Estamos trabajando para solucionarlo.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary btn-lg mt-3">Volver al Inicio</a>
+</div>
+{% endblock %}
